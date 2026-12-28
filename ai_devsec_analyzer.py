@@ -1,4 +1,4 @@
-## 🐍 Automatización: SAST Local con Python y Ollama API
+## Automatización: SAST Local con Python y Ollama API
 
 El verdadero poder de tener este arsenal en local es la automatización. En lugar de copiar y pegar código en una interfaz web, podemos usar un script en Python para leer archivos fuente y enviarlos a la API local de Ollama para que busque vulnerabilidades silenciosamente.
 

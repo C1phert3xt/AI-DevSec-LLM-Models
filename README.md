@@ -1,36 +1,32 @@
-# 💀 AI DevSec: Local LLM Arsenal for Cybersecurity
-
-![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-blue)
-![Cybersecurity](https://img.shields.io/badge/Cybersecurity-Red_Team_%7C_Blue_Team-red)
-![Status](https://img.shields.io/badge/Status-Active-brightgreen)
+# AI DevSec: Local LLM Arsenal for Cybersecurity
 
 Bienvenidos al **Laboratorio AI DevSec**. Este repositorio es una guía táctica para configurar, desplegar y utilizar Modelos de Lenguaje Grande (LLMs) ejecutados 100% en local para operaciones de seguridad ofensiva (Red Team) y defensiva (Blue Team). 
 
 El objetivo es mantener el **OPSEC (Seguridad de las Operaciones)** intacto: cero fugas de datos hacia APIs en la nube al analizar logs, código o desarrollar exploits.
 
-## 🧰 El Arsenal (Modelos Actuales)
+## El Arsenal (Modelos Actuales)
 
 La selección de modelos no es casualidad. Cada IA en este entorno tiene un rol específico en el ciclo de vida de un incidente de seguridad:
 
-### 🔴 Red Team & Desarrollo de Exploits (Uncensored)
+### Red Team & Desarrollo de Exploits (Uncensored)
 Modelos sin filtros de "alineación moral", diseñados para pensar como un atacante, generar payloads y explicar vulnerabilidades sin restricciones.
 * `whiterabbit-v2:latest` (8.5 GB): El modelo insignia para Red Team. Excelente para buscar vectores de ataque directo.
 * `dolphin-mistral:latest` (4.1 GB): Rápido, ágil y con 32k de contexto. Ideal para tareas ofensivas rápidas.
 * `dolphin-llama3:latest` (4.7 GB): La agresividad de Dolphin con el razonamiento de la arquitectura Llama 3.
 * `xibalba-hacker:latest` (4.7 GB): Modelo customizado para las operaciones del laboratorio.
 
-### 🔵 Blue Team & Análisis Forense (Contexto Largo)
+### Blue Team & Análisis Forense (Contexto Largo)
 Modelos con ventanas de contexto masivas (128k tokens) capaces de ingerir miles de líneas de logs (`auth.log`, pcap dumps, JSON de CloudTrail) sin alucinar.
 * `llama3.1:latest` (4.9 GB): El estándar de la industria. Analista forense implacable y preciso.
 * `mistral-nemo:latest` (7.1 GB): Optimizado para hardware NVIDIA. Equilibrio perfecto entre velocidad y razonamiento de logs.
 * `hermes3:latest` (4.7 GB): Capacidades de agente superior, excelente para correlacionar eventos complejos y simular razonamiento de un analista Tier 3.
 
-### 💻 Threat Hunting & Scripting
+### Threat Hunting & Scripting
 * `qwen2.5-coder:latest` (4.7 GB): El arquitecto. Supera a muchos modelos más grandes escribiendo scripts en Python, reglas SIGMA/YARA, consultas KQL o automatizaciones en Bash.
 
 ---
 
-## ⚙️ Optimización de Entorno (Hardware Tuning)
+## Optimización de Entorno (Hardware Tuning)
 
 Para ejecutar este arsenal de forma fluida, especialmente los modelos pesados, se recomienda una máquina con al menos 16GB de VRAM y 64GB de RAM. 
 
@@ -49,7 +45,7 @@ guiApplications=true
 
 (Nota: Reinicia WSL con wsl --shutdown después de aplicar estos cambios).
 
-🚀 Uso Táctico (Ejemplos de Comandos)
+Uso Táctico (Ejemplos de Comandos)
 
 1. Análisis de Logs (Blue Team):
 
@@ -65,7 +61,7 @@ Utilizamos Qwen 2.5 Coder para traducir un comportamiento malicioso a una regla 
 ollama run qwen2.5-coder "Escribe una regla YARA para detectar un binario de Windows que importa 'VirtualAlloc' y contiene la cadena en base64 'cG93ZXJzaGVsbCAi'"
 
 
-## 🐍 Automatización: SAST Local con Python y Ollama API
+## Automatización: SAST Local con Python y Ollama API
 
 El verdadero poder de tener este arsenal en local es la automatización. En lugar de copiar y pegar código en una interfaz web, podemos usar un script en Python para leer archivos fuente y enviarlos a la API local de Ollama para que busque vulnerabilidades silenciosamente.
 
@@ -139,7 +135,7 @@ if __name__ == "__main__":
     analyze_code(args.file, args.model)
 
 
-🚀 Cómo usarlo
+Cómo usarlo
 
 Instala la dependencia de colores si no la tienes: pip install requests colorama
 
