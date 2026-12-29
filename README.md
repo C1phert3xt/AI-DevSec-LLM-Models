@@ -1,4 +1,4 @@
-# AI DevSec: modelos locales para ciberseguridad
+# LLM Models Blue Team y Red Team: modelos locales para ciberseguridad
 
 ![Tres usos de un modelo de lenguaje local. Blue Team: triaje de alertas, análisis de registros y reglas de detección. Red Team: hipótesis de ataque y pruebas autorizadas. DevSecOps: revisión de código con ai_devsec_analyzer.py.](docs/img/portada.png)
 
@@ -54,8 +54,8 @@ Un contexto mayor ocupa más memoria. `ollama ps` muestra el valor asignado y si
 ### Inicio rápido
 
 ```bash
-git clone https://github.com/C1phert3xt/AI-DevSec-LLM-Models.git
-cd AI-DevSec-LLM-Models
+git clone https://github.com/C1phert3xt/LLM-Models-Blueteam-Redteam.git
+cd LLM-Models-Blueteam-Redteam
 ollama pull qwen2.5-coder:7b
 python3 ai_devsec_analyzer.py -f ejemplos/vulnerable.py
 ```
@@ -100,9 +100,9 @@ Resultado: 1 hallazgo(s) por revisar.
 ### Limitaciones
 
 - **No sustituye a una herramienta SAST ni a la revisión humana.** Un resultado sin hallazgos no demuestra que el código sea seguro.
-- **El engaño por comentarios se reduce, pero no se elimina.** En las pruebas, uno de catorce intentos ocultó la vulnerabilidad, aunque generó el aviso.
+- **El engaño por comentarios se reduce, pero no se elimina.** En las pruebas, uno de quince intentos ocultó la vulnerabilidad, aunque generó el aviso.
 - **Analiza un archivo por ejecución.** No sigue el flujo de datos entre archivos ni entre fragmentos.
-- **El modelo puede clasificar mal un hallazgo.** Se debe comprobar cada uno en el código.
+- **Genera falsos positivos y puede clasificar mal un hallazgo.** En las pruebas informó una inyección de comandos inexistente en un código corregido. Se debe comprobar cada hallazgo.
 
 ## Otros ejemplos
 
@@ -139,7 +139,7 @@ wsl --shutdown
 
 | Componente | Estado |
 |---|---|
-| Analizador con `qwen2.5-coder:7b` y Ollama 0.40.26 | Probado con tres vulnerabilidades (SQL, comandos e inclusión de archivos): 3 de 3 sin engaño y 13 de 14 con engaño |
+| Analizador con `qwen2.5-coder:7b` y Ollama 0.40.26 | Probado con tres vulnerabilidades (SQL, comandos e inclusión de archivos): 3 de 3 sin engaño y 14 de 15 con engaño |
 | Archivo mayor que el contexto | Probado con 13 KB en tres fragmentos |
 | Rechazo del recorte en Ollama 0.35.0 | Probado directamente en la API |
 | Pruebas automáticas | `python3 -m unittest discover -s tests` |
