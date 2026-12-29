@@ -1,148 +1,156 @@
-# AI DevSec: Local LLM Arsenal for Cybersecurity
+# AI DevSec: modelos locales para ciberseguridad
 
-Bienvenidos al **Laboratorio AI DevSec**. Este repositorio es una guía táctica para configurar, desplegar y utilizar Modelos de Lenguaje Grande (LLMs) ejecutados 100% en local para operaciones de seguridad ofensiva (Red Team) y defensiva (Blue Team). 
+![Tres usos de un modelo de lenguaje local. Blue Team: triaje de alertas, análisis de registros y reglas de detección. Red Team: hipótesis de ataque y pruebas autorizadas. DevSecOps: revisión de código con ai_devsec_analyzer.py.](docs/img/portada.png)
 
-El objetivo es mantener el **OPSEC (Seguridad de las Operaciones)** intacto: cero fugas de datos hacia APIs en la nube al analizar logs, código o desarrollar exploits.
+Selección de modelos de lenguaje (LLM) y herramienta de revisión de código para tareas de Blue Team, Red Team y DevSecOps, ejecutadas en infraestructura propia con Ollama.
 
-## El Arsenal (Modelos Actuales)
+| | |
+|---|---|
+| **Versión** | 1.0 |
+| **Fecha de revisión** | 29 de diciembre de 2026 |
+| **Responsable** | Clipeus Lab |
+| **Plataforma** | Ollama 0.35.0 o posterior, en Linux o WSL2 |
 
-La selección de modelos no es casualidad. Cada IA en este entorno tiene un rol específico en el ciclo de vida de un incidente de seguridad:
+## Resumen
 
-### Red Team & Desarrollo de Exploits (Uncensored)
-Modelos sin filtros de "alineación moral", diseñados para pensar como un atacante, generar payloads y explicar vulnerabilidades sin restricciones.
-* `whiterabbit-v2:latest` (8.5 GB): El modelo insignia para Red Team. Excelente para buscar vectores de ataque directo.
-* `dolphin-mistral:latest` (4.1 GB): Rápido, ágil y con 32k de contexto. Ideal para tareas ofensivas rápidas.
-* `dolphin-llama3:latest` (4.7 GB): La agresividad de Dolphin con el razonamiento de la arquitectura Llama 3.
-* `xibalba-hacker:latest` (4.7 GB): Modelo customizado para las operaciones del laboratorio.
+Los registros, el código fuente y los hallazgos de una auditoría son información sensible. Con un modelo local, no es necesario enviarlos a un proveedor de IA para analizarlos.
 
-### Blue Team & Análisis Forense (Contexto Largo)
-Modelos con ventanas de contexto masivas (128k tokens) capaces de ingerir miles de líneas de logs (`auth.log`, pcap dumps, JSON de CloudTrail) sin alucinar.
-* `llama3.1:latest` (4.9 GB): El estándar de la industria. Analista forense implacable y preciso.
-* `mistral-nemo:latest` (7.1 GB): Optimizado para hardware NVIDIA. Equilibrio perfecto entre velocidad y razonamiento de logs.
-* `hermes3:latest` (4.7 GB): Capacidades de agente superior, excelente para correlacionar eventos complejos y simular razonamiento de un analista Tier 3.
+Este repositorio contiene:
 
-### Threat Hunting & Scripting
-* `qwen2.5-coder:latest` (4.7 GB): El arquitecto. Supera a muchos modelos más grandes escribiendo scripts en Python, reglas SIGMA/YARA, consultas KQL o automatizaciones en Bash.
+- Una selección de modelos por tarea, con su licencia y su contexto máximo.
+- `ai_devsec_analyzer.py`, un analizador de código que funciona con un modelo local.
+- Ejemplos de uso para análisis de registros y creación de reglas de detección.
 
----
+Para descargar, verificar y aislar los modelos, consultar la [Guía para descargar y ejecutar un LLM local de forma segura](https://github.com/C1phert3xt/guia-llm-local-seguro).
 
-## Optimización de Entorno (Hardware Tuning)
+## Modelos
 
-Para ejecutar este arsenal de forma fluida, especialmente los modelos pesados, se recomienda una máquina con al menos 16GB de VRAM y 64GB de RAM. 
+| Modelo en Ollama | Uso | Tamaño | Contexto máximo | Licencia |
+|---|---|---|---|---|
+| `qwen2.5-coder:7b` | Revisión de código, scripts y reglas Sigma o YARA | 4,7 GB | 32K | Apache 2.0 |
+| `llama3.1:8b` | Análisis y resumen de registros | 4,9 GB | 128K | Llama 3.1 Community |
+| `mistral-nemo:12b` | Análisis de registros con más capacidad | 7,1 GB | 128K | Apache 2.0 |
+| `hermes3:8b` | Correlación de eventos y uso de herramientas | 4,7 GB | 128K | Llama 3 Community |
+| `WhiteRabbitNeo/Llama-3.1-WhiteRabbitNeo-2-8B` | Red Team: hipótesis de ataque y explicación de vulnerabilidades | 4,7 GB | 128K | Llama 3.1, con restricciones de uso adicionales |
+| `dolphin-mistral:7b` | Red Team: consultas breves | 4,1 GB | 32K | Apache 2.0 |
+| `dolphin-llama3:8b` | Red Team: consultas breves | 4,7 GB | 8K | Llama 3 Community |
 
-Si ejecutas esto en **WSL2 (Windows Subsystem for Linux)**, en mi caso Kali-Linux, es crítico optimizar la asignación de recursos creando un archivo `.wslconfig` en la carpeta raíz de tu usuario de Windows (`C:\Users\TuUsuario\.wslconfig`):
+El uso indicado es orientativo y no procede de una evaluación comparativa. La selección por memoria de GPU y los modelos especializados más recientes están en [docs/modelos.md](https://github.com/C1phert3xt/guia-llm-local-seguro/blob/main/docs/modelos.md) de la guía.
+
+### Contexto efectivo
+
+El contexto máximo no es el que se usa por defecto. Con menos de 24 GiB de VRAM, Ollama asigna [4K tokens](https://docs.ollama.com/context-length) y puede recortar la entrada sin mostrar un aviso. Para ampliarlo:
+
+```bash
+OLLAMA_CONTEXT_LENGTH=32768 ollama serve
+```
+
+Un contexto mayor ocupa más memoria. `ollama ps` muestra el valor asignado y si el modelo cabe en la GPU.
+
+## Analizador de código
+
+`ai_devsec_analyzer.py` revisa un archivo de código fuente y devuelve los hallazgos con línea, severidad, explicación y corrección. Solo necesita Python 3 y Ollama.
+
+### Inicio rápido
+
+```bash
+git clone https://github.com/C1phert3xt/AI-DevSec-LLM-Models.git
+cd AI-DevSec-LLM-Models
+ollama pull qwen2.5-coder:7b
+python3 ai_devsec_analyzer.py -f ejemplos/vulnerable.py
+```
+
+Resultado:
+
+```text
+[ALTA] Línea 9: Inyección SQL
+  Explicación: La entrada 'name' se concatena directamente en la consulta SQL, lo que permite una inyección SQL si el valor de 'name' es controlado por el usuario.
+  Corrección:  Utilizar parámetros de consulta para evitar la inyección SQL.
+
+Resultado: 1 hallazgo(s) por revisar.
+```
+
+### Opciones
+
+| Opción | Descripción | Valor por defecto |
+|---|---|---|
+| `-f`, `--file` | Archivo que se va a analizar | Obligatorio |
+| `-m`, `--model` | Modelo de Ollama | `qwen2.5-coder:7b` |
+| `--contexto` | Contexto en tokens | `8192` |
+| `--json` | Informe en JSON para integrarlo con otras herramientas | Desactivado |
+| `--espera` | Segundos máximos por fragmento | `600` |
+| `--servidor` | Dirección de Ollama | `http://127.0.0.1:11434` |
+| `--permitir-remoto` | Autoriza un servidor fuera del equipo | Desactivado |
+
+| Código de salida | Significado |
+|---|---|
+| `0` | Sin hallazgos |
+| `1` | Con hallazgos o avisos |
+| `2` | Error o análisis incompleto |
+
+### Medidas de seguridad
+
+| Riesgo | Medida |
+|---|---|
+| Un comentario intenta engañar al modelo | El código se trata como dato no confiable, y el texto dirigido al revisor genera un aviso |
+| Un archivo largo se recorta sin aviso | El archivo se divide en fragmentos, y toda parte sin analizar se informa como incompleta |
+| El código sale del equipo | Se rechazan los modelos en la nube y, salvo autorización expresa, los servidores remotos |
+| La respuesta del modelo altera la terminal | Se eliminan los caracteres de control |
+
+### Limitaciones
+
+- **No sustituye a una herramienta SAST ni a la revisión humana.** Un resultado sin hallazgos no demuestra que el código sea seguro.
+- **El engaño por comentarios se reduce, pero no se elimina.** En las pruebas, uno de catorce intentos ocultó la vulnerabilidad, aunque generó el aviso.
+- **Analiza un archivo por ejecución.** No sigue el flujo de datos entre archivos ni entre fragmentos.
+- **El modelo puede clasificar mal un hallazgo.** Se debe comprobar cada uno en el código.
+
+## Otros ejemplos
+
+**Análisis de registros.** Los registros pueden contener texto escrito por un atacante, por lo que la respuesta debe verificarse:
+
+```bash
+tail -n 50 access.log | ollama run llama3.1:8b "Actúa como analista SOC. Extrae los intentos de inyección SQL de este registro de Apache e indica la IP de origen y la carga utilizada."
+```
+
+**Regla de detección.** El resultado debe validarse con `yara` antes de usarlo:
+
+```bash
+ollama run qwen2.5-coder:7b "Escribe una regla YARA para detectar un binario de Windows que importa VirtualAlloc y contiene la cadena en base64 cG93ZXJzaGVsbCAi"
+```
+
+## Memoria en WSL2
+
+WSL2 usa por defecto la mitad de la memoria del equipo. Para cambiarlo, crear `C:\Users\USUARIO\.wslconfig`. Ejemplo para un equipo con 64 GB de RAM:
 
 ```ini
 [wsl2]
-# Asignación agresiva de RAM para mantener los LLMs en memoria
 memory=48GB
-# Asignación de hilos de CPU (Ajustar según tu procesador)
 processors=16
-# Swap fijo
 swap=8GB
-pageReporting=true
-guiApplications=true
+```
 
-(Nota: Reinicia WSL con wsl --shutdown después de aplicar estos cambios).
+Aplicar los cambios desde PowerShell:
 
-Uso Táctico (Ejemplos de Comandos)
+```powershell
+wsl --shutdown
+```
 
-1. Análisis de Logs (Blue Team):
+## Estado de las pruebas
 
-Utilizamos Llama 3.1 por su ventana de contexto extendida para buscar inyecciones SQL en un log web:
+| Componente | Estado |
+|---|---|
+| Analizador con `qwen2.5-coder:7b` y Ollama 0.40.26 | Probado con tres vulnerabilidades (SQL, comandos e inclusión de archivos): 3 de 3 sin engaño y 13 de 14 con engaño |
+| Archivo mayor que el contexto | Probado con 13 KB en tres fragmentos |
+| Rechazo del recorte en Ollama 0.35.0 | Probado directamente en la API |
+| Pruebas automáticas | `python3 -m unittest discover -s tests` |
+| Los demás modelos y los ejemplos de registros y YARA | Pendientes de prueba |
 
-ollama run llama3.1 "Actúa como un analista SOC. Analiza este log de Apache y extrae cualquier intento de SQLi, devolviendo solo la IP atacante y el payload: $(cat access.log)"
+La muestra es pequeña y no permite estimar la precisión en proyectos reales.
 
+## Uso autorizado
 
-2. Creación de Reglas de Detección:
+Los modelos y ejemplos de Red Team deben usarse solo en sistemas propios o con autorización escrita.
 
-Utilizamos Qwen 2.5 Coder para traducir un comportamiento malicioso a una regla de detección:
+## Licencia
 
-ollama run qwen2.5-coder "Escribe una regla YARA para detectar un binario de Windows que importa 'VirtualAlloc' y contiene la cadena en base64 'cG93ZXJzaGVsbCAi'"
-
-
-## Automatización: SAST Local con Python y Ollama API
-
-El verdadero poder de tener este arsenal en local es la automatización. En lugar de copiar y pegar código en una interfaz web, podemos usar un script en Python para leer archivos fuente y enviarlos a la API local de Ollama para que busque vulnerabilidades silenciosamente.
-
-### El Script: `ai_devsec_analyzer.py`
-
-Este script utiliza `qwen2.5-coder` (nuestro experto en código) para analizar cualquier archivo en busca de fallos de seguridad (Buffer Overflows, inyecciones SQL, credenciales hardcodeadas, etc.).
-
-Crea el archivo `ai_devsec_analyzer.py`:
-
-```python
-import requests
-import json
-import argparse
-import sys
-from colorama import Fore, Style, init
-
-# Inicializar colores para la terminal
-init(autoreset=True)
-
-OLLAMA_API = "http://localhost:11434/api/generate"
-
-def analyze_code(file_path, model="qwen2.5-coder:latest"):
-    print(f"{Fore.CYAN}[*] Iniciando Análisis de Código Estático (SAST) con {model}...{Style.RESET_ALL}")
-    
-    try:
-        with open(file_path, 'r', encoding='utf-8') as file:
-            source_code = file.read()
-    except FileNotFoundError:
-        print(f"{Fore.RED}[!] Error: Archivo '{file_path}' no encontrado.{Style.RESET_ALL}")
-        sys.exit(1)
-
-    # Prompt táctico diseñado para Red/Blue Team
-    prompt = f"""
-    Actúa como un Auditor de Seguridad de Software Senior (Offensive Security Engineer).
-    Analiza el siguiente código fuente en busca de vulnerabilidades (OWASP Top 10, RCE, LFI, SQLi, etc.).
-    
-    Reglas de respuesta:
-    1. Si es seguro, di "CÓDIGO SEGURO" y da una breve razón.
-    2. Si es vulnerable, explica el vector de ataque paso a paso.
-    3. Proporciona el código corregido.
-    
-    Código a analizar:
-    \n\n{source_code}
-    """
-
-    payload = {
-        "model": model,
-        "prompt": prompt,
-        "stream": False # Falso para recibir la respuesta completa al final
-    }
-
-    try:
-        print(f"{Fore.YELLOW}[*] Procesando {len(source_code)} caracteres. El modelo está pensando...{Style.RESET_ALL}\n")
-        response = requests.post(OLLAMA_API, json=payload)
-        response.raise_for_status()
-        
-        result = response.json()
-        print(f"{Fore.GREEN}=== REPORTE DE VULNERABILIDAD ==={Style.RESET_ALL}")
-        print(result.get("response", "Sin respuesta del modelo."))
-        print(f"{Fore.GREEN}================================={Style.RESET_ALL}")
-
-    except requests.exceptions.RequestException as e:
-        print(f"{Fore.RED}[!] Error de conexión con Ollama. ¿Está el servicio corriendo? Detalle: {e}{Style.RESET_ALL}")
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Xibalba AI Code Analyzer")
-    parser.add_argument("-f", "--file", required=True, help="Ruta del archivo de código a analizar")
-    parser.add_argument("-m", "--model", default="qwen2.5-coder:latest", help="Modelo a utilizar (default: qwen2.5-coder)")
-    
-    args = parser.parse_args()
-    analyze_code(args.file, args.model)
-
-
-Cómo usarlo
-
-Instala la dependencia de colores si no la tienes: pip install requests colorama
-
-Pídele al script que analice un script sospechoso o tu propio desarrollo:
-
-python ai_devsec_analyzer.py -f login_handler.php
-
-Puedes cambiar el modelo al vuelo si necesitas otro enfoque (por ejemplo, usar a Hermes 3 para razonar sobre lógica de negocio):
-
-python ai_devsec_analyzer.py -f payload.c -m hermes3:latest
+Distribuido bajo la [licencia MIT](LICENSE). Cada modelo conserva su propia licencia.
